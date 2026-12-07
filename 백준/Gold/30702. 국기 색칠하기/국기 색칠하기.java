@@ -3,9 +3,9 @@ import java.util.*;
 
 public class Main {
     static int n, m;
-    static String[] flagA, flagB;
+    static char[][] flagA, flagB;
     static boolean[][] visited;
-    static int[] dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1};
+    static final int[] dr = {-1, 1, 0, 0}, dc = {0, 0, -1, 1};
 
     public static void main(String args[]) throws Exception {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -13,21 +13,19 @@ public class Main {
         n = Integer.parseInt(st.nextToken());
         m = Integer.parseInt(st.nextToken());
         visited = new boolean[n][m];
-        flagA = new String[n];
-        flagB = new String[n];
+        flagA = new char[n][];
+        flagB = new char[n][];
 
         for (int i = 0; i < n; i++)
-            flagA[i] = br.readLine();
+            flagA[i] = br.readLine().toCharArray();
         for (int i = 0; i < n; i++)
-            flagB[i] = br.readLine();
+            flagB[i] = br.readLine().toCharArray();
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m; j++) {
-                if (!visited[i][j]) {
-                    if (!bfs(i, j)) { // 불가능한 경우.
-                        System.out.println("NO");
-                        return;
-                    }
+                if (!visited[i][j] && !bfs(i, j)) {
+                    System.out.println("NO"); // 불가능한 경우.
+                    return;
                 }
             }
         }
@@ -35,7 +33,7 @@ public class Main {
     }
 
     static boolean bfs(int r, int c) {
-        char a = flagA[r].charAt(c), b = flagB[r].charAt(c);
+        char targetA = flagA[r][c], targetB = flagB[r][c];
         Queue<int[]> q = new ArrayDeque<>();
         q.offer(new int[]{r, c});
         visited[r][c] = true;
@@ -44,9 +42,10 @@ public class Main {
             int[] cur = q.poll();
             for (int i = 0; i < 4; i++) {
                 int nr = cur[0] + dr[i], nc = cur[1] + dc[i];
+
                 if (nr < 0 || nr >= n || nc < 0 || nc >= m) continue;
-                if (visited[nr][nc] || flagA[nr].charAt(nc) != a) continue;
-                if (flagB[nr].charAt(nc) != b) // A와 B의 형태가 다르면 불가능. 종료.
+                if (visited[nr][nc] || flagA[nr][nc] != targetA) continue;
+                if (flagB[nr][nc] != targetB) // A와 B의 형태가 다르면 불가능. 종료.
                     return false;
 
                 q.offer(new int[]{nr, nc});
